@@ -1,5 +1,5 @@
 @extends('layout_login')
-@section('title', 'Login | Kourekama')
+@section('title', 'Login | kaoural')
 @section('suite')
 
 

@@ -19,4 +19,10 @@ class Stock extends Model
         'alerte_stock',
         'date',
     ];
+
+    public function stock()
+{
+    return $this->belongsTo(Stock::class, 'id_stock');
+}
+
 }

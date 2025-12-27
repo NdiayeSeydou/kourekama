@@ -18,7 +18,8 @@
     <meta property="og:description" content="Marketplace for Bootstrap Admin Dashboards">
     <meta property="og:type" content="Website">
     <meta property="og:site_name" content="Bootstrap Gallery">
-    <link rel="shortcut icon" href="{{ asset('kourekama/assets/images/favicon.ico') }}" />
+    <link rel="shortcut icon" href="{{ asset('kaoural/img/favicon/favicon.ico') }}" />
+    
 
     <!-- *************
    ************ CSS Files *************
@@ -47,9 +48,8 @@
 
                 <!-- App brand starts -->
                 <div class="app-brand p-3 my-2">
-                    <a href="{{ route('home') }}">
-                        <img src="{{ asset('kourekama/assets/images/logo-sm.svg') }}" class="logo"
-                            alt="Admin Dashboards" />
+                     <a href="{{ route('dashboard') }}">
+                        <img src="{{ asset('kaoural/img/logo kaoural.png') }}" class="logo" alt="Logo Kaoural" />
                     </a>
                 </div>
                 <!-- App brand ends -->
@@ -112,7 +112,7 @@
                     <div class="app-brand-sm d-lg-none d-flex">
 
                         <!-- Logo sm starts -->
-                        <a href="index.html">
+                        <a href="{{ route('dashboard') }}">
                             <img src="assets/images/logo-sm.svg" class="logo" alt="Bootstrap Gallery">
                         </a>
                         <!-- Logo sm end -->
@@ -130,10 +130,10 @@
 
 
                         <!-- Header action bar starts -->
-                        <div class="header-actions-container rounded-4 d-flex align-items-center">
+                        {{-- <div class="header-actions-container rounded-4 d-flex align-items-center"> --}}
 
                             <!-- Header actions start -->
-                             <div class="me-2 text-truncate d-lg-block d-none">
+                             {{-- <div class="me-2 text-truncate d-lg-block d-none">
                                 <span>Montant du magasin :</span>
                                 <span id="storeAmount" class="fw-bold">●●●●●</span>
                                 <button id="toggleAmount" class="btn btn-sm btn-outline-secondary">
@@ -183,12 +183,12 @@ toggleBtn.addEventListener('click', () => {
         toggleBtn.innerHTML = '<i class="bi bi-eye"></i>';
     }
 });
-</script>
+</script> --}}
 
 
 
 <!-- Modal pour entrer le PIN -->
-<div class="modal fade" id="pinModal" tabindex="-1">
+{{-- <div class="modal fade" id="pinModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -203,7 +203,7 @@ toggleBtn.addEventListener('click', () => {
             </div>
         </div>
     </div>
-</div>
+</div> --}}
 
 
 

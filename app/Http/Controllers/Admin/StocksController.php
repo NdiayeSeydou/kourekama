@@ -23,7 +23,7 @@ class StocksController extends Controller
     public function index()
     {
         $stocks = Stock::latest()->paginate(12);
-        return view('stocks.listes', compact('stocks'));
+        return view('admin.stocks.listes', compact('stocks'));
     }
 
 
@@ -31,110 +31,109 @@ class StocksController extends Controller
     public function create()
     {
         $stocks = Stock::all();
-        return view('stocks.add', compact('stocks'));
+        return view('admin.stocks.add', compact('stocks'));
     }
 
     // voir un stock 
+    // Historique des entrées du produit (toutes dates confondues)
     public function show($encryptedId)
     {
-        // Décrypter l'ID
         $id = Crypt::decrypt($encryptedId);
 
-        // Récupérer le stock principal
+        // Stock principal
         $stock = Stock::findOrFail($id);
 
-        // Quantité restante
-        $qtyRemaining = $stock->quantite_entree - $stock->quantite_sortie;
-
-        // Toutes les entrées pour ce produit
+        // Toutes les entrées du produit
         $entries = Stock::where('nom_produit', $stock->nom_produit)
             ->orderBy('date', 'desc')
             ->get();
 
-        // Les entrées sans date (optionnel)
-        $noDateEntries = $entries->whereNull('date');
-
-        return view('stocks.show', compact('stock', 'qtyRemaining', 'entries', 'noDateEntries'));
+        return view('admin.stocks.show', compact('stock', 'entries'));
     }
+
 
 
     // Affiche toutes les entrées pour un produit à une date donnée (YYYY-MM-DD)
-    public function historyByDate($encryptedId, $date)
-    {
-        $id = Crypt::decrypt($encryptedId);
-        $stock = Stock::findOrFail($id);
+    // public function historyByDate($encryptedId, $date)
+    // {
+    //     $id = Crypt::decrypt($encryptedId);
+    //     $stock = Stock::findOrFail($id);
 
-        // Normaliser date
-        $day = date('Y-m-d', strtotime($date));
+    //     // Normaliser date
+    //     $day = date('Y-m-d', strtotime($date));
 
-        $entries = Stock::where('nom_produit', $stock->nom_produit)
-            ->whereDate('date', $day)
-            ->orderBy('date', 'desc')
-            ->get();
+    //     $entries = Stock::where('nom_produit', $stock->nom_produit)
+    //         ->whereDate('date', $day)
+    //         ->orderBy('date', 'desc')
+    //         ->get();
 
-        return view('stocks.show', compact('stock', 'entries', 'day'));
-    }
+    //     return view('admin.stocks.show', compact('stock', 'entries', 'day'));
+    // }
+
+
+
 
     // Supprimer toutes les entrées pour un produit à une date donnée
-    public function deleteEntriesByDate($encryptedId, $date)
-    {
-        $id = Crypt::decrypt($encryptedId);
-        $stock = Stock::findOrFail($id);
+public function deleteEntriesByDate($encryptedId, $date)
+{
+    $id = Crypt::decrypt($encryptedId);
+    $stock = Stock::findOrFail($id);
 
-        $day = date('Y-m-d', strtotime($date));
+    $day = \Carbon\Carbon::parse($date)->format('Y-m-d');
 
-        // Supprimer toutes les lignes correspondant à ce produit et cette date
-        Stock::where('nom_produit', $stock->nom_produit)
-            ->whereDate('date', $day)
-            ->delete();
+    Stock::where('nom_produit', $stock->nom_produit)
+        ->whereDate('date', $day)
+        ->delete();
 
-        return redirect()->route('admin.stocks.show', Crypt::encrypt($stock->id))
-            ->with('success', 'Entrées du ' . $day . ' supprimées.');
-    }
+    return redirect()
+        ->route('admin.stocks.index', Crypt::encrypt($stock->id))
+        ->with('success', "Entrées du {$day} supprimées.");
+}
 
-    // Formulaire d'édition d'une entrée spécifique (historique)
-    public function editEntry($encryptedId)
-    {
-        $id = Crypt::decrypt($encryptedId);
-        $entry = Stock::findOrFail($id);
 
-        return view('stocks.update_entry', compact('entry'));
-    }
+    // // Formulaire d'édition d'une entrée spécifique (historique)
+    // public function editEntry($encryptedId)
+    // {
+    //     $id = Crypt::decrypt($encryptedId);
+    //     $entry = Stock::findOrFail($id);
 
-    // Mise à jour d'une entrée spécifique
-    public function updateEntry(Request $request, $encryptedId)
-    {
-        $id = Crypt::decrypt($encryptedId);
-        $entry = Stock::findOrFail($id);
+    //     return view('admin.stocks.update_entry', compact('entry'));
+    // }
 
-        $data = $request->validate([
+    // // Mise à jour d'une entrée spécifique
+    // public function updateEntry(Request $request, $encryptedId)
+    // {
+    //     $id = Crypt::decrypt($encryptedId);
+    //     $entry = Stock::findOrFail($id);
 
-            'quantite_entree' => 'required|integer|min:0',
-            'date' => 'nullable|date',
-        ]);
+    //     $data = $request->validate([
 
-        if ($request->filled('date')) {
-            $data['date'] = date('Y-m-d H:i:s', strtotime($request->input('date')));
-        }
+    //         'quantite_entree' => 'required|integer|min:0',
+    //         'date' => 'nullable|date',
+    //     ]);
 
-        // Mettre à jour le prix total pour cette entrée
+    //     if ($request->filled('date')) {
+    //         $data['date'] = date('Y-m-d H:i:s', strtotime($request->input('date')));
+    //     }
 
-        $entry->update($data);
+    //     // Mettre à jour le prix total pour cette entrée
 
-        return redirect()->route('admin.stocks.show', Crypt::encrypt($entry->id))
-            ->with('success', 'Entrée mise à jour.');
-    }
+    //     $entry->update($data);
 
-    //supprimé une entrée de stock
-    public function deleteEntry($encryptedId)
-    {
-        $id = Crypt::decrypt($encryptedId);
-        $entry = Stock::findOrFail($id);
+    //     return redirect()->route('admin.stocks.show', Crypt::encrypt($entry->id_stock))
+    //         ->with('success', 'Entrée mise à jour.');
+    // }
 
-        $entry->delete();
+    // //supprimé une entrée de stock
+    // public function deleteEntry($encryptedId)
+    // {
+    //     $id = Crypt::decrypt($encryptedId);
+    //     $entry = Stock::findOrFail($id);
 
-        return back()->with('success', 'Entrée supprimée avec succès.');
-    }
+    //     $entry->delete();
+
+    //     return back()->with('success', 'Entrée supprimée avec succès.');
+    // }
 
 
     //  Enregistrer un stock
@@ -188,7 +187,7 @@ class StocksController extends Controller
         $id = Crypt::decrypt($encryptedId);
         $stock = Stock::findOrFail($id);
 
-        return view('stocks.update', compact('stock'));
+        return view('admin.stocks.update', compact('stock'));
     }
 
 
@@ -258,7 +257,7 @@ class StocksController extends Controller
 
 
 
-    //Ajouter une quantité a un produit existant
+    // //Ajouter une quantité a un produit existant
     public function addQuantity(Request $request)
     {
         $request->validate([
@@ -300,93 +299,133 @@ class StocksController extends Controller
     }
 
 
-    // Prix total du stock disponible
-    public function totalStockValue()
+    // // Prix total du stock disponible
+    // public function totalStockValue()
+    // {
+    //     // Récupérer tous les produits sous forme groupée (par nom)
+    //     $stocks = Stock::select('nom_produit')
+    //         ->groupBy('nom_produit')
+    //         ->get();
+
+    //     $total = 0;
+
+    //     foreach ($stocks as $item) {
+    //         // Récupérer le stock principal (la première entrée)
+    //         $principal = Stock::where('nom_produit', $item->nom_produit)
+    //             ->orderBy('id', 'asc')
+    //             ->first();
+
+    //         if ($principal) {
+    //             // Calcul de la quantité disponible réelle
+    //             $qtyAvailable = $principal->quantite_entree - $principal->quantite_sortie;
+
+    //             if ($qtyAvailable > 0) {
+    //                 // Ajouter au total général
+    //                 $total += $qtyAvailable * $principal->prix_unitaire;
+    //             }
+    //         }
+    //     }
+
+    //     return $total;
+    // }
+
+    // // Vérifier le PIN envoyé en AJAX
+    // public function checkPin(Request $request)
+    // {
+    //     $request->validate([
+    //         'pin' => 'required|min:4|max:6',
+    //     ]);
+
+    //     $user = Auth::user();
+
+    //     if (!Hash::check($request->pin, $user->stock_pin)) {
+    //         return response()->json(['success' => false, 'message' => 'Code PIN incorrect.']);
+    //     }
+
+    //     return response()->json(['success' => true]);
+    // }
+
+    // // Modifier le PIN
+    // public function updatePin(Request $request)
+    // {
+    //     // Accept either the old field names (current_password/new_password)
+    //     // or the new PIN-specific names (current_pin/new_pin).
+    //     $validator = Validator::make($request->all(), [
+    //         'current_pin' => 'required_without:current_password|min:4|max:6',
+    //         'current_password' => 'required_without:current_pin|min:4|max:6',
+    //         'new_pin' => 'required_without:new_password|min:4|max:6|confirmed',
+    //         'new_password' => 'required_without:new_pin|min:4|max:6|confirmed',
+    //     ]);
+
+    //     if ($validator->fails()) {
+    //         return back()->withErrors($validator)->withInput();
+    //     }
+
+    //     $user = Auth::user();
+
+    //     // Determine which inputs were used
+    //     $currentPin = trim($request->input('current_pin', $request->input('current_password', '')));
+    //     $newPin = $request->input('new_pin', $request->input('new_password'));
+
+    //     Log::info('Attempting updatePin', ['user_id' => $user->id, 'has_stock_pin' => (bool) $user->stock_pin]);
+
+    //     if (empty($user->stock_pin)) {
+    //         return back()->withErrors([
+    //             'current_pin' => 'Aucun code PIN défini pour ce compte. Contactez l\'administrateur.'
+    //         ]);
+    //     }
+
+    //     // Vérifie le PIN actuel
+    //     if (!Hash::check($currentPin, $user->stock_pin)) {
+    //         return back()->withErrors([
+    //             'current_pin' => 'Code PIN actuel incorrect.'
+    //         ])->withInput();
+    //     }
+
+    //     // Met à jour le PIN
+    //     $user->stock_pin = Hash::make($newPin);
+    //     $user->save();
+
+    //     return back()->with('success', 'Code PIN mis à jour avec succès !');
+    // }
+
+
+    public function entriesByDate($encryptedId, $date)
     {
-        // Récupérer tous les produits sous forme groupée (par nom)
-        $stocks = Stock::select('nom_produit')
-            ->groupBy('nom_produit')
+        $id = Crypt::decrypt($encryptedId);
+        $stock = Stock::findOrFail($id);
+
+        $day = date('Y-m-d', strtotime($date));
+
+        $entries = Stock::where('nom_produit', $stock->nom_produit)
+            ->whereDate('date', $day)
             ->get();
 
-        $total = 0;
-
-        foreach ($stocks as $item) {
-            // Récupérer le stock principal (la première entrée)
-            $principal = Stock::where('nom_produit', $item->nom_produit)
-                ->orderBy('id', 'asc')
-                ->first();
-
-            if ($principal) {
-                // Calcul de la quantité disponible réelle
-                $qtyAvailable = $principal->quantite_entree - $principal->quantite_sortie;
-
-                if ($qtyAvailable > 0) {
-                    // Ajouter au total général
-                    $total += $qtyAvailable * $principal->prix_unitaire;
-                }
-            }
-        }
-
-        return $total;
+        return view('admin.stocks.edit_entries_by_date', compact('stock', 'entries', 'day'));
     }
 
-    // Vérifier le PIN envoyé en AJAX
-    public function checkPin(Request $request)
+
+
+    public function updateEntriesByDate(Request $request, $encryptedId, $date)
     {
+        $id = Crypt::decrypt($encryptedId);
+        $stock = Stock::findOrFail($id);
+
+        $day = date('Y-m-d', strtotime($date));
+
         $request->validate([
-            'pin' => 'required|min:4|max:6',
+            'quantite_entree' => 'required|integer|min:0'
         ]);
 
-        $user = Auth::user();
-
-        if (!Hash::check($request->pin, $user->stock_pin)) {
-            return response()->json(['success' => false, 'message' => 'Code PIN incorrect.']);
-        }
-
-        return response()->json(['success' => true]);
-    }
-
-    // Modifier le PIN
-    public function updatePin(Request $request)
-    {
-        // Accept either the old field names (current_password/new_password)
-        // or the new PIN-specific names (current_pin/new_pin).
-        $validator = Validator::make($request->all(), [
-            'current_pin' => 'required_without:current_password|min:4|max:6',
-            'current_password' => 'required_without:current_pin|min:4|max:6',
-            'new_pin' => 'required_without:new_password|min:4|max:6|confirmed',
-            'new_password' => 'required_without:new_pin|min:4|max:6|confirmed',
-        ]);
-
-        if ($validator->fails()) {
-            return back()->withErrors($validator)->withInput();
-        }
-
-        $user = Auth::user();
-
-        // Determine which inputs were used
-        $currentPin = trim($request->input('current_pin', $request->input('current_password', '')));
-        $newPin = $request->input('new_pin', $request->input('new_password'));
-
-        Log::info('Attempting updatePin', ['user_id' => $user->id, 'has_stock_pin' => (bool) $user->stock_pin]);
-
-        if (empty($user->stock_pin)) {
-            return back()->withErrors([
-                'current_pin' => 'Aucun code PIN défini pour ce compte. Contactez l\'administrateur.'
+        Stock::where('nom_produit', $stock->nom_produit)
+            ->whereDate('date', $day)
+            ->update([
+                'quantite_entree' => $request->quantite_entree
             ]);
-        }
 
-        // Vérifie le PIN actuel
-        if (!Hash::check($currentPin, $user->stock_pin)) {
-            return back()->withErrors([
-                'current_pin' => 'Code PIN actuel incorrect.'
-            ])->withInput();
-        }
-
-        // Met à jour le PIN
-        $user->stock_pin = Hash::make($newPin);
-        $user->save();
-
-        return back()->with('success', 'Code PIN mis à jour avec succès !');
+        return redirect()
+            ->route('admin.stocks.show', Crypt::encrypt($stock->id))
+            ->with('success', 'Entrées du ' . $day . ' mises à jour.');
     }
+
 }

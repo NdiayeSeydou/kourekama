@@ -84,16 +84,16 @@ Route::post('/stocks/store', [StocksController::class, 'store'])->name('admin.st
 Route::get('/stocks/{encryptedId}', [StocksController::class, 'show'])->name('admin.stocks.show');
 
 // édition d'une entrée historique 
-Route::get('/stocks/entry/{encryptedId}/edit', [StocksController::class, 'editEntry'])->name('admin.stocks.entry.edit');
+// Route::get('/stocks/entry/{encryptedId}/edit', [StocksController::class, 'editEntry'])->name('admin.stocks.entries.byDate');
 
 Route::put('/stocks/entry/{encryptedId}/update', [StocksController::class, 'updateEntry'])->name('admin.stocks.entry.update');
               
-Route::delete('/stocks/entry/{encryptedId}', [StocksController::class, 'deleteEntry'])
-    ->name('admin.stocks.entry.delete');
+// Route::delete('/stocks/entry/{encryptedId}', [StocksController::class, 'deleteEntry'])
+//     ->name('admin.stocks.entry.deleteByDate');
 
 
 // supprimer toutes les entrées d'un produit pour une date donnée
-Route::delete('/stocks/{encryptedId}/history/{date}/delete', [StocksController::class, 'deleteEntriesByDate'])->name('admin.stocks.history.delete');
+// Route::delete('/stocks/{encryptedId}/history/{date}/delete', [StocksController::class, 'deleteEntriesByDate'])->name('admin.stocks.history.delete');
 
 //modifie un stock (avec les nouveaux données saisir)
 Route::put('/stocks/update/{encryptedId}', [StocksController::class, 'update'])->name('admin.stocks.update.post');
@@ -103,6 +103,25 @@ Route::put('/stocks/add-quantity', [StocksController::class, 'addQuantity'])->na
 
 // Suppression d'un stock
 Route::delete('/stocks/delete/{encryptedId}', [StocksController::class, 'destroy'])->name('admin.stocks.destroy');
+
+
+
+
+Route::get(
+    '/admin/stocks/{id}/entries/{date}',
+    [StocksController::class, 'entriesByDate']
+)->name('admin.stocks.entries.byDate');
+
+Route::put(
+    '/admin/stocks/{id}/entries/{date}',
+    [StocksController::class, 'updateEntriesByDate']
+)->name('admin.stocks.entries.updateByDate');
+
+Route::delete(
+    '/admin/stocks/{id}/entries/{date}',
+    [StocksController::class, 'deleteEntriesByDate']
+)->name('admin.stocks.entry.deleteByDate');
+
 
 // fin des stocks
 

@@ -18,7 +18,8 @@
     <meta property="og:description" content="Marketplace for Bootstrap Admin Dashboards">
     <meta property="og:type" content="Website">
     <meta property="og:site_name" content="Bootstrap Gallery">
-    <link rel="shortcut icon" href="{{ asset('kourekama/assets/images/favicon.ico') }}" />
+    <link rel="shortcut icon" href="{{ asset('kaoural/img/favicon/favicon.ico') }}" />
+    
 
     <!-- *************
    ************ CSS Files *************
