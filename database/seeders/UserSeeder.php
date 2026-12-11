@@ -1,11 +1,10 @@
 <?php
 
 namespace Database\Seeders;
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
@@ -14,19 +13,20 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::create([
-            'name' => 'kourekama',
-            'email' => 'kourekama@gmail.com',
-            'password' => Hash::make('kourekama123'), // change le mot de passe après
-           
-        ]);
+        User::firstOrCreate(
+            ['email' => 'kourekama@gmail.com'],
+            [
+                'name' => 'kourekama',
+                'password' => Hash::make('kourekama123'), // change le mot de passe après
+            ]
+        );
 
-
-        User::create([
-            'name' => 'ndiaye',
-            'email' => 'ndiaye@gmail.com',
-            'password' => Hash::make('ndiaye123'), // change le mot de passe après
-           
-        ]);
+        User::firstOrCreate(
+            ['email' => 'ndiaye@gmail.com'],
+            [
+                'name' => 'ndiaye',
+                'password' => Hash::make('ndiaye123'), // change le mot de passe après
+            ]
+        );
     }
 }
