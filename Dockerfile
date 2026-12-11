@@ -1,5 +1,5 @@
 # ==========================================
-# K O U R E K A M A - Laravel 12 / Render
+# K O U R E K A M A - Laravel / Render
 # ==========================================
 
 FROM php:8.3-fpm-bookworm AS php-base
