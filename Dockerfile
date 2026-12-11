@@ -1,4 +1,3 @@
-
 # ==========================================
 # K O U R E K A M A - Laravel 12 / Render
 # ==========================================
@@ -12,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     unzip \
     curl \
+    libonig-dev \
     libpq-dev \
     libicu-dev \
     libzip-dev \
@@ -87,7 +87,8 @@ COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
-RUN chmod +x /usr/local/bin/entrypoint.sh \
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh \
     && mkdir -p \
         /run/nginx \
         /var/log/supervisor \
