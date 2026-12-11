@@ -20,5 +20,13 @@ class UserSeeder extends Seeder
             'password' => Hash::make('kourekama123'), // change le mot de passe après
            
         ]);
+
+
+        User::create([
+            'name' => 'ndiaye',
+            'email' => 'ndiaye@gmail.com',
+            'password' => Hash::make('ndiaye123'), // change le mot de passe après
+           
+        ]);
     }
 }
